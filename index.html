@@ -1120,30 +1120,66 @@
     .modalOverlay{
       position:fixed;
       inset:0;
+      height:100vh;
+      height:100dvh;
       background: rgba(0,0,0,.55);
       display:none;
       align-items:center;
       justify-content:center;
-      z-index:200;
-      padding: 20px;
+      z-index:500;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+      -webkit-tap-highlight-color: transparent;
     }
     .modalOverlay[data-open="true"]{display:flex}
+    .mobileOnlyClose{
+      display:none;
+    }
+    body.modalOpen .mobileOnlyClose{
+      display:flex;
+    }
+    @media (max-width: 768px){
+      body.modalOpen .mobileOnlyClose{
+        position:fixed;
+        right: calc(14px + env(safe-area-inset-right));
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        z-index:600;
+        width:56px;
+        height:56px;
+        border-radius:50%;
+        align-items:center;
+        justify-content:center;
+        font-size:22px;
+        border:1px solid rgba(239,68,68,.5);
+        background: rgba(239,68,68,.18);
+        color:#fff;
+        cursor:pointer;
+        box-shadow: 0 14px 40px rgba(0,0,0,.5);
+      }
+    }
     .modal{
       width: min(840px, 92vw);
+      max-height: calc(100dvh - 32px);
       border-radius: 22px;
       background: rgba(9,10,15,.86);
       backdrop-filter: blur(14px);
       border:1px solid rgba(255,255,255,.10);
       box-shadow: 0 30px 90px rgba(0,0,0,.7);
-      overflow:hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .modalHead{
+      position: sticky;
+      top: 0;
+      z-index: 5;
       padding: 14px 16px;
       border-bottom:1px solid rgba(255,255,255,.08);
       display:flex;
       align-items:center;
       justify-content:space-between;
       gap:12px;
+      background: rgba(9,10,15,.97);
+      backdrop-filter: blur(10px);
     }
     .modalHead h3{
       margin:0;
@@ -1672,6 +1708,12 @@
           <div style="margin-top:12px; color:var(--muted); font-size:13.5px">
             Модераторам рекомендуется фиксировать комментарий (поле в калькуляторе) для прозрачности решений.
           </div>
+
+          <div style="margin-top:14px">
+            <button class="modalClose" type="button" id="closeScaleBtnBottom" style="width:100%; min-height:48px; justify-content:center; font-weight:700">
+              Закрыть
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1681,6 +1723,9 @@
       <i aria-hidden="true"></i>
       <span id="toastText">Готово</span>
     </div>
+
+    <!-- Floating close (mobile) -->
+    <button type="button" class="modalClose mobileOnlyClose" id="closeScaleBtnFloat" aria-label="Закрыть шкалу рейтинга">✕</button>
   </div>
 
   <script>
@@ -2133,16 +2178,63 @@
     const openScaleBtn = document.getElementById('openScaleBtn');
     const closeScaleBtn = document.getElementById('closeScaleBtn');
 
-    function openModal(){
-      scaleModal.dataset.open = "true";
+    let savedScrollY = 0;
+    let modalHistoryToken = null;
+
+    function lockBackground(){
+      savedScrollY = window.scrollY || 0;
+      document.body.style.position = "fixed";
+      document.body.style.top = (-savedScrollY) + "px";
+      document.body.style.width = "100%";
       document.body.style.overflow = "hidden";
     }
-    function closeModal(){
-      scaleModal.dataset.open = "false";
+    function unlockBackground(){
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.width = "";
       document.body.style.overflow = "";
+      window.scrollTo(0, savedScrollY);
     }
+
+    function openModal(){
+      if (scaleModal.dataset.open === "true") return;
+      lockBackground();
+      document.body.classList.add('modalOpen');
+      scaleModal.dataset.open = "true";
+      if (window.history && window.history.pushState){
+        modalHistoryToken = Date.now();
+        try { window.history.pushState({vesperModal: modalHistoryToken}, ""); } catch(e){}
+      }
+    }
+    function closeModal(){
+      if (scaleModal.dataset.open !== "true") return;
+      scaleModal.dataset.open = "false";
+      document.body.classList.remove('modalOpen');
+      unlockBackground();
+      if (modalHistoryToken !== null && window.history && window.history.state && window.history.state.vesperModal === modalHistoryToken){
+        try { window.history.back(); } catch(e){}
+      }
+      modalHistoryToken = null;
+    }
+
     openScaleBtn.addEventListener('click', openModal);
     closeScaleBtn.addEventListener('click', closeModal);
+    const closeScaleBtnBottom = document.getElementById('closeScaleBtnBottom');
+    if (closeScaleBtnBottom) closeScaleBtnBottom.addEventListener('click', closeModal);
+    const closeScaleBtnFloat = document.getElementById('closeScaleBtnFloat');
+    if (closeScaleBtnFloat) closeScaleBtnFloat.addEventListener('click', closeModal);
+
+    // Back gesture / hardware back
+    window.addEventListener('popstate', () => {
+      if (scaleModal.dataset.open === "true") closeModal();
+    });
+
+    // tap on backdrop opens the floating close on mobile
+    scaleModal.addEventListener('click', (e) => {
+      if (e.target === scaleModal){
+        closeModal();
+      }
+    });
     scaleModal.addEventListener('click', (e) => {
       if (e.target === scaleModal) closeModal();
     });
