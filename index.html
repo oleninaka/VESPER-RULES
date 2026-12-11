@@ -2559,6 +2559,10 @@
     const userInput = document.getElementById('userInput');
     const commentInput = document.getElementById('commentInput');
 
+    // live re-generation when username/comment changes
+    userInput.addEventListener('input', updateCalc);
+    commentInput.addEventListener('input', updateCalc);
+
     const recidSwitch = document.getElementById('recidSwitch');
     const recidCount = document.getElementById('recidCount');
 
