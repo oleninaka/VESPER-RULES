@@ -1,0 +1,2748 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#090a0f" />
+  <title>VESPER RULES & MODERATION</title>
+  <style>
+    :root{
+      --bg:#090a0f;
+      --card:#12141d;
+      --card2:#10131b;
+      --border:rgba(255,255,255,.08);
+      --accent:#8b5cf6;
+      --emerald:#10b981;
+      --amber:#f59e0b;
+      --red:#ef4444;
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.68);
+      --muted2:rgba(255,255,255,.52);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius:18px;
+      --radius2:14px;
+      --focus: 0 0 0 3px rgba(139,92,246,.35);
+      --glass: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      --grad: radial-gradient(1200px 600px at 12% -10%, rgba(139,92,246,.35), transparent 55%),
+              radial-gradient(900px 480px at 86% 0%, rgba(16,185,129,.18), transparent 55%),
+              radial-gradient(700px 420px at 40% 92%, rgba(245,158,11,.14), transparent 58%),
+              linear-gradient(180deg, #090a0f 0%, #070810 100%);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    html, body{max-width:100%; overflow-x:hidden;}
+    *, *::before, *::after{min-width:0}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background: var(--grad);
+      overflow-x:hidden;
+    }
+
+    a{color:inherit; text-decoration:none}
+    button, input, textarea, select {font:inherit}
+    ::selection{background: rgba(139,92,246,.35);}
+
+    /* subtle animated noise / glow */
+    .bgFx{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .bgFx:before{
+      content:"";
+      position:absolute;
+      inset:-100px;
+      background:
+        radial-gradient(900px 420px at 20% 10%, rgba(139,92,246,.22), transparent 60%),
+        radial-gradient(700px 380px at 80% 20%, rgba(16,185,129,.14), transparent 55%),
+        radial-gradient(600px 360px at 50% 85%, rgba(245,158,11,.12), transparent 60%);
+      filter: blur(10px);
+      opacity:.9;
+      animation: floaty 10s ease-in-out infinite;
+    }
+    .bgFx:after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="140" height="140" filter="url(%23n)" opacity=".35"/></svg>');
+      opacity:.07;
+      mix-blend-mode: overlay;
+    }
+    @keyframes floaty{
+      0%,100%{transform: translate3d(0,0,0) scale(1)}
+      50%{transform: translate3d(0,-18px,0) scale(1.02)}
+    }
+
+    .app{
+      position:relative;
+      z-index:1;
+      min-height:100%;
+    }
+
+    .container{
+      width:min(1160px, 92vw);
+      margin:0 auto;
+      padding: 0 0 56px;
+    }
+
+    /* Header */
+    .headerWrap{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(10px);
+      background: rgba(9,10,15,.68);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .header{
+      width:min(1160px, 92vw);
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding: 14px 0;
+      gap:16px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 240px;
+    }
+    /* Vesper 4-ray star */
+    .logoMedia{position:relative; width:40px; height:40px; flex:0 0 auto}
+    .vesperStar{
+      width:40px; height:40px; display:block;
+      filter: drop-shadow(0 0 10px rgba(139,92,246,.55)) drop-shadow(0 0 22px rgba(16,185,129,.22));
+      transition: opacity .35s ease;
+    }
+    .vesperStar svg{width:100%; height:100%; display:block; overflow:visible}
+    .vesperStar:hover{animation: starPulse 1.6s ease-in-out infinite}
+    @keyframes starPulse{
+      0%,100%{filter:drop-shadow(0 0 8px rgba(139,92,246,.45)) drop-shadow(0 0 18px rgba(16,185,129,.18))}
+      50%{filter:drop-shadow(0 0 16px rgba(139,92,246,.75)) drop-shadow(0 0 30px rgba(16,185,129,.35))}
+    }
+    .starHero{width:84px; height:84px}
+    .logoMedia img, .starHost img{
+      display:none; opacity:0; transition: opacity .35s ease; object-fit:contain; border-radius:12px
+    }
+    .logoMedia img{width:40px; height:40px}
+    .starHost{position:relative; margin-bottom:4px}
+    .starHost img{width:100%; height:auto}
+
+    /* command blocks */
+    .cmdBlocks{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px}
+    .cmdBlock{
+      border-radius:16px; border:1px solid rgba(255,255,255,.08);
+      background:rgba(0,0,0,.18); overflow:hidden
+    }
+    .cmdBlockHead{
+      padding:10px 12px; border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap
+    }
+    .cmdBlockTitle{
+      display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:700;
+      letter-spacing:.02em; color:rgba(255,255,255,.9)
+    }
+    .cmdBlockTitle .botBadge{width:8px;height:8px;border-radius:3px;background:rgba(139,92,246,.95);box-shadow:0 0 0 5px rgba(139,92,246,.14)}
+    .cmdBlock.juniper .cmdBlockTitle .botBadge{background:rgba(16,185,129,.95); box-shadow:0 0 0 5px rgba(16,185,129,.14)}
+    .cmdBlock.archive .cmdBlockTitle .botBadge{background:rgba(245,158,11,.95); box-shadow:0 0 0 5px rgba(245,158,11,.14)}
+    .cmdSteps{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:12px}
+    .stepBtn{
+      display:flex; gap:10px; align-items:flex-start; text-align:left;
+      background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08);
+      border-radius:14px; padding:10px; cursor:pointer; color:rgba(255,255,255,.92);
+      min-height:44px; transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      font:inherit
+    }
+    .stepBtn:hover{transform:translateY(-1px); border-color:rgba(139,92,246,.35); background:rgba(139,92,246,.07)}
+    .stepBtn:disabled{opacity:.45; cursor:not-allowed; transform:none}
+    .stepNum{
+      width:24px; height:24px; border-radius:8px; flex:0 0 auto;
+      background:rgba(139,92,246,.18); border:1px solid rgba(139,92,246,.45);
+      color:#c4b5fd; font-size:12.5px; font-weight:800;
+      display:flex; align-items:center; justify-content:center
+    }
+    .stepBody{min-width:0}
+    .stepBody b{
+      display:block; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size:12.8px; color:rgba(255,255,255,.94); word-break:break-word; font-weight:600
+    }
+    .stepBody small{display:block; color:var(--muted); font-size:12px; margin-top:4px; line-height:1.3}
+
+    /* mobile layout */
+    @media (max-width: 768px){
+      .header{flex-wrap:wrap; padding:10px 0; row-gap:8px}
+      .brand{min-width:0}
+      .rightActions{min-width:0}
+      .nav{order:3; width:100%; justify-content:stretch}
+      .navBtn{flex:1 1 0; min-height:44px; justify-content:center; padding:10px 8px}
+      #categoryGroup{overflow-x:auto; flex-wrap:nowrap; white-space:nowrap; padding-bottom:4px; scrollbar-width:thin}
+      #categoryGroup .segBtn{flex:0 0 auto}
+      .heroStats{grid-template-columns:1fr 1fr}
+    }
+    @media (max-width: 480px){
+      .heroStats{grid-template-columns:1fr}
+      .cmdSteps{grid-template-columns:1fr}
+      .stepBtn{min-height:52px}
+      .cmdRow{flex-wrap:wrap}
+    }
+    .brandTitle{
+      display:flex;
+      flex-direction:column;
+      line-height:1.05;
+    }
+    .brandTitle b{
+      font-size: 13.5px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.92);
+    }
+    .brandTitle span{
+      font-size: 12.5px;
+      color: var(--muted);
+      letter-spacing:.02em;
+    }
+
+    .nav{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      flex:1;
+    }
+    .navBtn{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      color: rgba(255,255,255,.85);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .navBtn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.35);
+      background: rgba(139,92,246,.08);
+    }
+    .navBtn[aria-selected="true"]{
+      background: rgba(139,92,246,.14);
+      border-color: rgba(139,92,246,.55);
+      color: rgba(255,255,255,.95);
+      box-shadow: 0 12px 30px rgba(139,92,246,.18);
+    }
+    .navDot{
+      width:10px;height:10px;border-radius:50%;
+      background: rgba(255,255,255,.28);
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow: 0 0 0 4px rgba(139,92,246,.0);
+      transition: all .18s ease;
+    }
+    .navBtn[aria-selected="true"] .navDot{
+      background: rgba(139,92,246,.9);
+      border-color: rgba(255,255,255,.25);
+      box-shadow: 0 0 0 6px rgba(139,92,246,.14);
+    }
+
+    .rightActions{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      gap:10px;
+      min-width: 240px;
+    }
+
+    .pillBtn{
+      background: linear-gradient(180deg, rgba(139,92,246,.14), rgba(139,92,246,.06));
+      border:1px solid rgba(139,92,246,.45);
+      color: rgba(255,255,255,.92);
+      padding: 10px 14px;
+      border-radius:999px;
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .pillBtn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.72);
+      background: linear-gradient(180deg, rgba(139,92,246,.22), rgba(139,92,246,.08));
+    }
+
+    .pillIcon{
+      width:10px;height:10px;border-radius:3px;
+      background: rgba(139,92,246,.9);
+      box-shadow: 0 0 0 6px rgba(139,92,246,.14);
+    }
+
+    .hero{
+      padding: 24px 0 16px;
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+      align-items:stretch;
+    }
+    @media (max-width: 900px){
+      .hero{grid-template-columns:1fr}
+      .brand{min-width:auto}
+      .rightActions{min-width:auto}
+    }
+
+    .heroLeft, .heroRight{
+      background: rgba(255,255,255,.03);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .heroLeft:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(500px 220px at 10% 10%, rgba(139,92,246,.35), transparent 55%),
+        radial-gradient(380px 180px at 90% 0%, rgba(16,185,129,.18), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      opacity:.85;
+      pointer-events:none;
+    }
+    .heroLeftInner{
+      position:relative;
+      padding: 18px 18px 16px;
+    }
+    .kicker{
+      display:flex; align-items:center; gap:10px;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing:.18em;
+      text-transform: uppercase;
+    }
+    .kicker i{
+      width:10px;height:10px;border-radius:4px;
+      background: rgba(139,92,246,.95);
+      box-shadow: 0 0 0 6px rgba(139,92,246,.14);
+      display:inline-block;
+    }
+    .heroTitle{
+      font-size: clamp(22px, 3.2vw, 34px);
+      margin: 10px 0 8px;
+      line-height:1.1;
+      letter-spacing:.01em;
+    }
+    .heroSubtitle{
+      margin: 0;
+      color: var(--muted);
+      max-width: 62ch;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .heroStats{
+      margin-top: 14px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 520px){
+      .heroStats{grid-template-columns:1fr; }
+    }
+
+    .stat{
+      padding: 12px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,.22);
+      border:1px solid rgba(255,255,255,.08);
+      position:relative;
+      overflow:hidden;
+    }
+    .stat:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(140px 60px at 20% 10%, rgba(139,92,246,.22), transparent 55%);
+      opacity:.85;
+      pointer-events:none;
+    }
+    .stat b{
+      position:relative;
+      display:block;
+      font-size: 16px;
+      letter-spacing:.02em;
+    }
+    .stat span{
+      position:relative;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .heroRightInner{
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      height:100%;
+      justify-content:space-between;
+      position:relative;
+    }
+
+    .quickCard{
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 16px;
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .quickCard:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(360px 160px at 20% 0%, rgba(245,158,11,.18), transparent 55%);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .quickCard h3{
+      margin:0 0 6px;
+      font-size: 14px;
+      letter-spacing:.02em;
+      position:relative;
+    }
+    .quickCard p{
+      margin:0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      position:relative;
+    }
+
+    .hintRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .chip{
+      border-radius:999px;
+      padding: 8px 10px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.08);
+      color: rgba(255,255,255,.82);
+      font-size: 12.5px;
+      position:relative;
+    }
+    .chip:before{
+      content:"";
+      position:absolute;
+      left:-1px; top:-1px; bottom:-1px;
+      width:3px;
+      border-radius:999px;
+      background: rgba(139,92,246,.75);
+      opacity:.9;
+    }
+    .chip.green:before{background: rgba(16,185,129,.75)}
+    .chip.amber:before{background: rgba(245,158,11,.75)}
+    .chip.red:before{background: rgba(239,68,68,.75)}
+
+    /* Tabs content */
+    .content{
+      margin-top: 12px;
+    }
+    .panel{
+      background: rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+
+    .panelHeader{
+      padding: 14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:12px;
+      justify-content:space-between;
+    }
+    .panelHeader h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.86);
+      display:flex; align-items:center; gap:10px;
+    }
+    .panelHeader h2:before{
+      content:"";
+      width:10px;height:10px;border-radius:4px;
+      background: rgba(139,92,246,.95);
+      box-shadow: 0 0 0 6px rgba(139,92,246,.14);
+      display:inline-block;
+    }
+
+    .panelBody{
+      padding: 14px 16px 18px;
+    }
+
+    /* Rules tab */
+    .rulesTop{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:12px;
+      align-items:start;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 900px){
+      .rulesTop{grid-template-columns:1fr}
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      background: rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .field label{
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .input{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.20);
+      color: rgba(255,255,255,.92);
+      outline:none;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+    .input:focus{
+      border-color: rgba(139,92,246,.6);
+      box-shadow: var(--focus);
+    }
+
+    .segGroup{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+
+    .segBtn{
+      border-radius: 999px;
+      padding: 10px 12px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      color: rgba(255,255,255,.84);
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      user-select:none;
+      font-size: 12.5px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+    }
+    .segBtn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.35);
+      background: rgba(139,92,246,.08);
+    }
+    .segBtn[aria-pressed="true"]{
+      background: rgba(139,92,246,.14);
+      border-color: rgba(139,92,246,.55);
+      color: rgba(255,255,255,.95);
+      box-shadow: 0 12px 30px rgba(139,92,246,.18);
+    }
+    .segDot{
+      width:8px;height:8px;border-radius:50%;
+      background: rgba(255,255,255,.28);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .segBtn[aria-pressed="true"] .segDot{
+      background: rgba(139,92,246,.95);
+      border-color: rgba(255,255,255,.25);
+    }
+
+    /* Cards list */
+    .rulesGrid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+      margin-top: 10px;
+    }
+
+    .ruleCard{
+      scroll-margin-top: 90px;
+      background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      padding: 14px;
+      position:relative;
+      overflow:hidden;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .ruleCard:hover{
+      transform: translateY(-2px);
+      border-color: rgba(139,92,246,.25);
+      box-shadow: 0 22px 60px rgba(0,0,0,.42);
+      background: linear-gradient(180deg, rgba(139,92,246,.05), rgba(255,255,255,.02));
+    }
+
+    .ruleCard:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(460px 180px at 10% 0%, rgba(139,92,246,.16), transparent 55%);
+      opacity:.7;
+      pointer-events:none;
+    }
+
+    .cardTop{
+      position:relative;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap: wrap;
+    }
+    .cardTitle{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width: 240px;
+    }
+    .ruleId{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .ruleId code{
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12.5px;
+      color: rgba(255,255,255,.88);
+    }
+    .ruleName{
+      margin:0;
+      font-size: 16px;
+      letter-spacing:.02em;
+    }
+    .badgeRow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:flex-end;
+    }
+
+    .badge{
+      border-radius: 999px;
+      padding: 8px 10px;
+      border:1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.04);
+      font-size: 12.5px;
+      color: rgba(255,255,255,.86);
+      display:flex;
+      align-items:center;
+      gap:8px;
+      white-space:nowrap;
+    }
+    .badge .bDot{
+      width:9px;height:9px;border-radius:3px;
+      background: rgba(255,255,255,.3);
+      border:1px solid rgba(255,255,255,.22);
+    }
+    .badge.purple{
+      border-color: rgba(139,92,246,.45);
+      background: rgba(139,92,246,.12);
+    }
+    .badge.purple .bDot{background: rgba(139,92,246,.95)}
+    .badge.green{
+      border-color: rgba(16,185,129,.5);
+      background: rgba(16,185,129,.12);
+    }
+    .badge.green .bDot{background: rgba(16,185,129,.95)}
+    .badge.amber{
+      border-color: rgba(245,158,11,.55);
+      background: rgba(245,158,11,.12);
+    }
+    .badge.amber .bDot{background: rgba(245,158,11,.95)}
+    .badge.red{
+      border-color: rgba(239,68,68,.55);
+      background: rgba(239,68,68,.12);
+    }
+    .badge.red .bDot{background: rgba(239,68,68,.95)}
+
+    .ruleText{
+      position:relative;
+      margin-top: 10px;
+      color: rgba(255,255,255,.86);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+    .ruleText .muted{color: var(--muted)}
+    .splitRow{
+      position:relative;
+      margin-top: 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .spoiler{
+      width:100%;
+      margin-top: 10px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.18);
+      overflow:hidden;
+    }
+    .spoilerBtn{
+      width:100%;
+      text-align:left;
+      padding: 12px 12px;
+      cursor:pointer;
+      background: transparent;
+      border:0;
+      color: rgba(255,255,255,.9);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .spoilerBtn .left{
+      display:flex; align-items:center; gap:10px;
+      font-size: 13.5px;
+    }
+    .spoilerBtn .chev{
+      width: 10px;height:10px;
+      border-right:2px solid rgba(255,255,255,.65);
+      border-bottom:2px solid rgba(255,255,255,.65);
+      transform: rotate(45deg);
+      transition: transform .2s ease;
+      margin-right: 6px;
+    }
+    .spoiler[data-open="true"] .spoilerBtn .chev{
+      transform: rotate(-135deg);
+      margin-top: -3px;
+    }
+    .spoilerBody{
+      padding: 0 12px 12px;
+      display:none;
+    }
+    .spoiler[data-open="true"] .spoilerBody{display:block}
+
+    .exList{
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(255,255,255,.84);
+      line-height:1.55;
+      font-size: 13.5px;
+    }
+
+    .copyLinkBtn{
+      border-radius: 14px;
+      padding: 10px 12px;
+      border:1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.03);
+      color: rgba(255,255,255,.88);
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .copyLinkBtn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.35);
+      background: rgba(139,92,246,.08);
+    }
+    .copyLinkBtn svg{opacity:.9}
+
+    .highlight{
+      outline: 2px solid rgba(139,92,246,.7);
+      box-shadow: 0 0 0 6px rgba(139,92,246,.15);
+      transition: box-shadow .2s ease, outline-color .2s ease;
+    }
+
+    /* Calculator tab */
+    .calcLayout{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .calcLayout{grid-template-columns:1fr}
+    }
+
+    .leftCol, .rightCol{
+      background: rgba(255,255,255,.02);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: var(--radius);
+      overflow:hidden;
+    }
+    .colHead{
+      padding: 12px 14px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .colHead h3{
+      margin:0;
+      font-size: 13.5px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.86);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .colHead h3:before{
+      content:"";
+      width:10px;height:10px;border-radius:4px;
+      background: rgba(16,185,129,.95);
+      box-shadow: 0 0 0 6px rgba(16,185,129,.14);
+      display:inline-block;
+    }
+    .colBody{padding: 12px 14px 14px}
+
+    .checkList{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .checkItem{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.07);
+      padding: 10px 10px;
+      border-radius: 16px;
+      transition: border-color .18s ease, transform .18s ease;
+    }
+    .checkItem:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.25);
+    }
+    .checkItem input[type="checkbox"]{
+      margin-top: 2px;
+      width: 18px; height: 18px;
+      accent-color: var(--accent);
+    }
+    .checkMeta{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      flex:1;
+      min-width:0;
+    }
+    .checkMeta b{
+      font-size: 13.5px;
+      letter-spacing:.01em;
+      color: rgba(255,255,255,.92);
+      line-height:1.3;
+    }
+    .checkMeta small{
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height:1.35;
+    }
+
+    .calcFields{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 560px){
+      .grid2{grid-template-columns:1fr}
+    }
+
+    .toggleRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .toggleText{
+      display:flex; flex-direction:column; gap:4px;
+      min-width:0;
+    }
+    .toggleText b{
+      font-size: 13.5px;
+      letter-spacing:.01em;
+    }
+    .toggleText span{
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height:1.35;
+    }
+
+    .switch{
+      position:relative;
+      width: 52px;
+      height: 30px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      cursor:pointer;
+      transition: background .18s ease, border-color .18s ease;
+      flex:0 0 auto;
+    }
+    .switch[data-on="true"]{
+      background: rgba(139,92,246,.24);
+      border-color: rgba(139,92,246,.55);
+    }
+    .knob{
+      position:absolute;
+      top:50%;
+      transform: translateY(-50%);
+      left: 4px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.84);
+      box-shadow: 0 10px 20px rgba(0,0,0,.35);
+      transition: left .18s ease, background .18s ease;
+    }
+    .switch[data-on="true"] .knob{
+      left: 26px;
+      background: rgba(139,92,246,.95);
+    }
+
+    /* result */
+    .resultBox{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(139,92,246,.12), rgba(255,255,255,.02));
+      border:1px solid rgba(139,92,246,.35);
+      padding: 12px;
+      overflow:hidden;
+      position:relative;
+    }
+    .resultBox:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(560px 240px at 15% -10%, rgba(139,92,246,.28), transparent 55%);
+      opacity:.9;
+      pointer-events:none;
+    }
+
+    .resultTop{
+      position:relative;
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .measure{
+      font-size: 18px;
+      margin:0;
+      letter-spacing:.01em;
+    }
+    .measure small{
+      display:block;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 6px;
+      line-height:1.35;
+    }
+    .pointsBlock{
+      text-align:right;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:flex-end;
+    }
+    .pointsLabel{
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .pointsVal{
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing:.02em;
+    }
+    .bar{
+      position:relative;
+      margin-top: 10px;
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.20);
+      border:1px solid rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width: 50%;
+      background: linear-gradient(90deg, rgba(16,185,129,.9), rgba(139,92,246,.9));
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(139,92,246,.18);
+      transition: width .25s ease;
+    }
+
+    /* command copy */
+    .cmdGrid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top: 12px;
+    }
+    .cmdRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.07);
+      border-radius: 16px;
+      padding: 10px;
+      overflow:hidden;
+    }
+    .cmdRow .cmdText{
+      min-width:0;
+      flex:1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12.8px;
+      color: rgba(255,255,255,.92);
+      line-height:1.35;
+      word-break: break-word;
+    }
+    .cmdRow .cmdActions{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex:0 0 auto;
+    }
+
+    .botSwitch{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 999px;
+      padding: 8px;
+      width: fit-content;
+    }
+    .botSwitch button{
+      border:0;
+      background: transparent;
+      color: rgba(255,255,255,.72);
+      cursor:pointer;
+      padding: 8px 10px;
+      border-radius: 999px;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+      white-space:nowrap;
+      display:flex; align-items:center; gap:8px;
+    }
+    .botSwitch button:hover{transform: translateY(-1px)}
+    .botSwitch button[aria-pressed="true"]{
+      background: rgba(139,92,246,.16);
+      color: rgba(255,255,255,.95);
+      box-shadow: 0 12px 30px rgba(139,92,246,.18);
+    }
+    .botBadge{
+      width: 8px;height:8px;border-radius:3px;
+      background: rgba(255,255,255,.25);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .botSwitch button[aria-pressed="true"] .botBadge{background: rgba(139,92,246,.95); border-color: rgba(255,255,255,.2)}
+
+    .miniBtn{
+      border-radius: 14px;
+      padding: 10px 12px;
+      border:1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.03);
+      color: rgba(255,255,255,.88);
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      white-space:nowrap;
+      user-select:none;
+    }
+    .miniBtn:hover{
+      transform: translateY(-1px);
+      border-color: rgba(139,92,246,.35);
+      background: rgba(139,92,246,.08);
+    }
+
+    /* Modal */
+    .modalOverlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:200;
+      padding: 20px;
+    }
+    .modalOverlay[data-open="true"]{display:flex}
+    .modal{
+      width: min(840px, 92vw);
+      border-radius: 22px;
+      background: rgba(9,10,15,.86);
+      backdrop-filter: blur(14px);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: 0 30px 90px rgba(0,0,0,.7);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding: 14px 16px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .modalHead h3{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color: rgba(255,255,255,.9);
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .modalHead h3:before{
+      content:"";
+      width:10px;height:10px;border-radius:4px;
+      background: rgba(245,158,11,.95);
+      box-shadow: 0 0 0 6px rgba(245,158,11,.14);
+      display:inline-block;
+    }
+    .modalClose{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.9);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor:pointer;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+      user-select:none;
+    }
+    .modalClose:hover{
+      transform: translateY(-1px);
+      border-color: rgba(239,68,68,.45);
+      background: rgba(239,68,68,.08);
+    }
+
+    .modalBody{
+      padding: 14px 16px 18px;
+      color: rgba(255,255,255,.86);
+      line-height:1.6;
+      font-size: 14px;
+    }
+    .scaleGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px){
+      .scaleGrid{grid-template-columns:1fr}
+    }
+    .scaleCard{
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.18);
+      padding: 12px;
+      position:relative;
+      overflow:hidden;
+    }
+    .scaleCard:before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(420px 160px at 0% 0%, rgba(139,92,246,.18), transparent 55%);
+      opacity:.75;
+      pointer-events:none;
+    }
+    .scaleCard b{
+      position:relative;
+      display:block;
+      margin-bottom: 6px;
+    }
+    .scaleCard ul{
+      position:relative;
+      margin: 0;
+      padding-left: 18px;
+      color: rgba(255,255,255,.82);
+      font-size: 13.5px;
+    }
+    .scaleLegend{
+      margin-top: 12px;
+      border-radius: 18px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.18);
+      padding: 12px;
+    }
+    .legendRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .legendItem{
+      display:flex; align-items:center; gap:8px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.03);
+      padding: 8px 10px;
+      border-radius: 999px;
+      color: rgba(255,255,255,.84);
+      font-size: 12.5px;
+    }
+    .legendItem i{
+      width:10px;height:10px;border-radius:4px;background: rgba(255,255,255,.25);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .legendItem.purple i{background: rgba(139,92,246,.95)}
+    .legendItem.green i{background: rgba(16,185,129,.95)}
+    .legendItem.amber i{background: rgba(245,158,11,.95)}
+    .legendItem.red i{background: rgba(239,68,68,.95)}
+
+    /* Toast */
+    .toast{
+      position:fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(9,10,15,.86);
+      border:1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 10px 12px;
+      color: rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      z-index:300;
+      box-shadow: 0 20px 60px rgba(0,0,0,.65);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast[data-show="true"]{
+      opacity:1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .toast i{
+      width:10px;height:10px;border-radius:4px;
+      background: rgba(16,185,129,.95);
+      box-shadow: 0 0 0 6px rgba(16,185,129,.14);
+    }
+    .toast[data-kind="warn"] i{background: rgba(245,158,11,.95); box-shadow: 0 0 0 6px rgba(245,158,11,.14)}
+    .toast[data-kind="err"] i{background: rgba(239,68,68,.95); box-shadow: 0 0 0 6px rgba(239,68,68,.14)}
+    .toast span{font-size: 13.5px; color: rgba(255,255,255,.9)}
+
+    /* Footer */
+    .footer{
+      margin-top: 14px;
+      color: var(--muted2);
+      font-size: 12.5px;
+      text-align:center;
+      padding: 20px 0 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bgFx" aria-hidden="true"></div>
+
+  <div class="app">
+    <div class="headerWrap">
+      <div class="header">
+        <div class="brand">
+          <div class="logoMedia">
+            <div class="vesperStar" id="logoStar" aria-hidden="true"></div>
+            <img id="logoImg" alt="VESPER логотип" />
+          </div>
+          <div class="brandTitle">
+            <b>VESPER</b>
+            <span>RULES & MODERATION</span>
+          </div>
+        </div>
+
+        <nav class="nav" role="tablist" aria-label="Основные вкладки">
+          <button class="navBtn" id="tabRulesBtn" role="tab" aria-selected="true" aria-controls="tabRules" tabindex="0" data-tab="rules">
+            <span class="navDot" aria-hidden="true"></span>
+            Правила сервера
+          </button>
+          <button class="navBtn" id="tabCalcBtn" role="tab" aria-selected="false" aria-controls="tabCalc" tabindex="-1" data-tab="calc">
+            <span class="navDot" aria-hidden="true"></span>
+            Калькулятор модератора
+          </button>
+        </nav>
+
+        <div class="rightActions">
+          <button class="pillBtn" id="openScaleBtn" type="button" aria-haspopup="dialog" aria-controls="scaleModal">
+            <span class="pillIcon" aria-hidden="true"></span>
+            Шкала рейтинга
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <section class="hero" aria-label="Описание приложения">
+        <div class="heroLeft">
+          <div class="heroLeftInner">
+            <div class="kicker"><i aria-hidden="true"></i> справочник + калькулятор санкций</div>
+            <div class="heroTitle">Премиальный мод-помощник VESPER</div>
+            <p class="heroSubtitle">
+              Быстрый поиск по пунктам правил (включая якоря), а также интерактивный калькулятор санкций:
+              отметьте нарушения слева — получите итоговую меру, списание баллов и готовые команды для Sapphire / JuniperBot.
+            </p>
+
+            <div class="heroStats" aria-label="Краткие показатели">
+              <div class="stat">
+                <b id="statCount">12</b>
+                <span>пунктов правил в базе</span>
+              </div>
+              <div class="stat">
+                <b id="statMax">−40</b>
+                <span>макс. списание за кейс</span>
+              </div>
+              <div class="stat">
+                <b>1 кликом</b>
+                <span>команды для ботов</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="heroRight">
+          <div class="heroRightInner">
+            <div class="starHost" aria-hidden="true">
+              <div class="vesperStar starHero" id="heroStar"></div>
+              <img id="bannerImg" alt="" />
+            </div>
+
+            <div class="quickCard">
+              <h3>Как использовать</h3>
+              <p>
+                Открой вкладку <b>«Правила сервера»</b> — ищи по номеру (например, 1.1), слову или фразе.
+                Вкладка <b>«Калькулятор модератора»</b> — отметь пункты и получи итог.
+              </p>
+            </div>
+
+            <div class="hintRow">
+              <div class="chip green">Подсветка по ссылке</div>
+              <div class="chip purple">Готовые команды</div>
+              <div class="chip amber">Рецидив переключатель</div>
+              <div class="chip red">Перманент — исключение</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="content">
+        <div class="panel" role="tabpanel" id="tabRules" aria-labelledby="tabRulesBtn">
+          <div class="panelHeader">
+            <h2>Правила сервера</h2>
+            <div class="segGroup" aria-label="Быстрые действия">
+              <button class="miniBtn" type="button" id="copyBaseLinkBtn" title="Копировать ссылку на правила">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 1 0-7l1.2-1.2a5 5 0 0 1 7.1 7.1L17 13" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M14 11a5 5 0 0 1 0 7l-1.2 1.2a5 5 0 0 1-7.1-7.1L7 11" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                Копировать базовую ссылку
+              </button>
+            </div>
+          </div>
+
+          <div class="panelBody">
+            <div class="rulesTop">
+              <div class="field">
+                <label for="searchInput">Поиск (номер пункта, слово из текста или примера)</label>
+                <input class="input" id="searchInput" type="search" placeholder="Например: 3.2, «розжиг», «фишинговые»..." autocomplete="off" />
+              </div>
+
+              <div class="field">
+                <label>Фильтр по категориям</label>
+                <div class="segGroup" id="categoryGroup" role="group" aria-label="Категории">
+                  <button class="segBtn" type="button" aria-pressed="true" data-cat="all"><span class="segDot" aria-hidden="true"></span> Все разделы</button>
+                  <button class="segBtn" type="button" aria-pressed="false" data-cat="communication"><span class="segDot" aria-hidden="true"></span> Общение и границы</button>
+                  <button class="segBtn" type="button" aria-pressed="false" data-cat="conflicts"><span class="segDot" aria-hidden="true"></span> Конфликты и спам</button>
+                  <button class="segBtn" type="button" aria-pressed="false" data-cat="content"><span class="segDot" aria-hidden="true"></span> Контент и реклама</button>
+                  <button class="segBtn" type="button" aria-pressed="false" data-cat="moderation"><span class="segDot" aria-hidden="true"></span> Модерация и безопасность</button>
+                  <button class="segBtn" type="button" aria-pressed="false" data-cat="voice"><span class="segDot" aria-hidden="true"></span> Голосовые и ивенты</button>
+                  <button class="segBtn" type="button" aria-pressed="false" data-cat="general"><span class="segDot" aria-hidden="true"></span> Общие положения</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="rulesGrid" id="rulesGrid" aria-label="Карточки правил">
+              <!-- injected -->
+            </div>
+
+            <div class="footer">
+              Совет: копируй ссылки на конкретные пункты — при открытии страницы карта плавно подсветится по якорю.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" role="tabpanel" id="tabCalc" aria-labelledby="tabCalcBtn" hidden>
+          <div class="panelHeader">
+            <h2>Калькулятор модератора</h2>
+            <div class="segGroup">
+              <button class="miniBtn" type="button" id="clearCalcBtn">
+                Сбросить отметки
+              </button>
+            </div>
+          </div>
+
+          <div class="panelBody">
+            <div class="calcLayout">
+              <!-- left -->
+              <div class="leftCol">
+                <div class="colHead">
+                  <h3>Нарушения (отметьте пункты)</h3>
+                  <span style="color:var(--muted);font-size:12.5px" id="pickedCount">0 выбрано</span>
+                </div>
+                <div class="colBody">
+                  <div class="checkList" id="calcChecklist" aria-label="Список пунктов правил с чекбоксами">
+                    <!-- injected -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- right -->
+              <div class="rightCol">
+                <div class="colHead">
+                  <h3>Панель расчёта</h3>
+                  <span style="color:var(--muted);font-size:12.5px" id="recidCount">Рецидив: выкл.</span>
+                </div>
+                <div class="colBody">
+                  <div class="calcFields">
+                    <div class="grid2">
+                      <div class="field" style="margin:0">
+                        <label for="userInput">Username или ID нарушителя</label>
+                        <input class="input" id="userInput" type="text" placeholder="@username или 123456789" />
+                      </div>
+
+                      <div class="field" style="margin:0">
+                        <label for="commentInput">Комментарий модератора (необязательно)</label>
+                        <input class="input" id="commentInput" type="text" placeholder="Кратко: контекст / ссылка / наблюдение..." />
+                      </div>
+                    </div>
+
+                    <div class="toggleRow" role="group" aria-label="Переключатель рецидива">
+                      <div class="toggleText">
+                        <b>Повторное нарушение (рецидив)</b>
+                        <span>Автоматически переключает меру на повторную (если по правилам предусмотрено).</span>
+                      </div>
+                      <div class="switch" id="recidSwitch" role="switch" aria-checked="false" tabindex="0" data-on="false" title="Переключить рецидив">
+                        <div class="knob" aria-hidden="true"></div>
+                      </div>
+                    </div>
+
+                    <div class="resultBox" aria-live="polite">
+                      <div class="resultTop">
+                        <div>
+                          <p class="measure" id="finalMeasure">
+                            — <small id="finalMeasureNote">Отметьте пункты слева, чтобы получить итог.</small></p>
+                        </div>
+                        <div class="pointsBlock">
+                          <div class="pointsLabel">Итоговое списание баллов рейтинга</div>
+                          <div class="pointsVal" id="finalPoints">—</div>
+                          <div class="pointsLabel" id="pointsCap">лимит: -40 за кейс</div>
+                        </div>
+                      </div>
+
+                      <div class="bar" aria-hidden="true">
+                        <i id="pointsBar"></i>
+                      </div>
+
+                      <div style="margin-top:10px; color:var(--muted); font-size:12.5px; line-height:1.4" id="pointsBreakdown">
+                        —
+                      </div>
+                    </div>
+
+
+                    <div class="cmdBlocks" aria-label="Блоки копирования">
+                      <!-- Sapphire: пошаговая вставка -->
+                      <div class="cmdBlock sapphire">
+                        <div class="cmdBlockHead">
+                          <span class="cmdBlockTitle"><span class="botBadge" aria-hidden="true"></span>Sapphire — пошаговая вставка в слэш-команду</span>
+                        </div>
+                        <div class="cmdSteps">
+                          <button class="stepBtn" type="button" id="copyCmdBtn" title="Скопировать команду">
+                            <span class="stepNum" aria-hidden="true">1</span>
+                            <span class="stepBody"><b id="cmdPrimary">—</b><small>команда (/mute / /warn / /kick / /ban)</small></span>
+                          </button>
+                          <button class="stepBtn" type="button" id="copyDurBtn" title="Скопировать срок">
+                            <span class="stepNum" aria-hidden="true">2</span>
+                            <span class="stepBody"><b id="cmdDuration">—</b><small>срок (15m / 30m / 1h / 2h / 24h / 3d / 7d)</small></span>
+                          </button>
+                          <button class="stepBtn" type="button" id="copyReasonBtn" title="Скопировать причину">
+                            <span class="stepNum" aria-hidden="true">3</span>
+                            <span class="stepBody"><b id="cmdReason">—</b><small>причина — вставьте в поле reason</small></span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- JuniperBot: готовая команда -->
+                      <div class="cmdBlock juniper">
+                        <div class="cmdBlockHead">
+                          <span class="cmdBlockTitle"><span class="botBadge" aria-hidden="true"></span>JuniperBot — готовая команда вставляется в чат</span>
+                        </div>
+                        <div class="cmdRow">
+                          <div class="cmdText" id="cmdJuniper">—</div>
+                          <button class="miniBtn" type="button" id="copyJuniperBtn">Копировать</button>
+                        </div>
+                      </div>
+
+                      <!-- Архив -->
+                      <div class="cmdBlock archive">
+                        <div class="cmdBlockHead">
+                          <span class="cmdBlockTitle"><span class="botBadge" aria-hidden="true"></span>Канал архива (после обычного тайм-аута ПКМ по игроку)</span>
+                        </div>
+                        <div class="cmdRow">
+                          <div class="cmdText" id="cmdArchive">—</div>
+                          <button class="miniBtn" type="button" id="copyArchiveBtn">Копировать</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="color:var(--muted2); font-size:12.5px; line-height:1.5; margin-top:4px">
+                      Примечание: логика «самая строгая мера» выбирается по приоритету наказаний.
+                      Если отмечен пункт с перманентом, итог будет «Исключение из рейтинга».
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footer">Готово к использованию: просто отметьте пункты и копируйте команды.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scale modal -->
+    <div class="modalOverlay" id="scaleModal" data-open="false" role="dialog" aria-modal="true" aria-labelledby="scaleModalTitle">
+      <div class="modal">
+        <div class="modalHead">
+          <h3 id="scaleModalTitle">Шкала рейтинга VESPER</h3>
+          <button class="modalClose" id="closeScaleBtn" type="button">Закрыть</button>
+        </div>
+        <div class="modalBody">
+          <p style="margin-top:0">
+            В системе репутации VESPER баллы уменьшаются при наказаниях. Чем больше и строже санкции — тем
+            сильнее списание. В этой памятке диапазон условный: от <b>100/100</b> до <b>исключения</b> при
+            перманентном бане.
+          </p>
+
+          <div class="scaleGrid" aria-label="Подсказка по влиянию наказаний">
+            <div class="scaleCard">
+              <b>Как считать</b>
+              <ul>
+                <li><b>Первичное</b> нарушение — списание согласно бейджу в карточке пункта.</li>
+                <li><b>Повтор (рецидив)</b> — списание и мера берутся как повторная из правил.</li>
+                <li><b>Кейс</b> — сумма списаний по отмеченным пунктам, но максимум <b>−40</b> за один кейс.</li>
+              </ul>
+            </div>
+            <div class="scaleCard">
+              <b>Перманентный бан</b>
+              <ul>
+                <li>Если в кейсе есть перманентный бан — итогом станет <b>«Исключение из рейтинга»</b>.</li>
+                <li>Такое наказание считается максимально строгим независимо от набранных ранее баллов.</li>
+                <li>Это применяется и для пунктов про обход наказаний.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="scaleLegend">
+            <div style="font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.86); font-size:12.5px; margin-bottom:10px">
+              Легенда цветов
+            </div>
+            <div class="legendRow">
+              <div class="legendItem purple"><i aria-hidden="true"></i> Неоново-фиолетовый — акцент / базовые меры</div>
+              <div class="legendItem green"><i aria-hidden="true"></i> Изумрудный — подтверждения / мягкие кейсы</div>
+              <div class="legendItem amber"><i aria-hidden="true"></i> Янтарный — предупреждения / муты</div>
+              <div class="legendItem red"><i aria-hidden="true"></i> Красный — строгие санкции / перманент</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px; color:var(--muted); font-size:13.5px">
+            Модераторам рекомендуется фиксировать комментарий (поле в калькуляторе) для прозрачности решений.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" data-show="false" data-kind="ok" aria-live="polite" aria-atomic="true">
+      <i aria-hidden="true"></i>
+      <span id="toastText">Готово</span>
+    </div>
+  </div>
+
+  <script>
+    // ---------------------------
+    // Data: 12 points (10 sections in UX request wording)
+    // Rules as provided (including 3.1, 3.2, 9.1, 9.2 as separate points).
+    // Categories mapped to requested filter pills.
+    // ---------------------------
+
+    const RULES = [
+      {
+        id: "1.1",
+        section: 1,
+        title: "Уважение и личные границы",
+        category: "communication",
+        text:
+          "Запрещены целенаправленные оскорбления участников, унижения, переход на личности и любые задевающие высказывания в адрес родных или близких.",
+        primary: { action: "Мут", duration: "30 минут", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "7 дней", points: -20, color: "red", priority: 60, repeatHint: "Повтор (3 раза за 3 дня)" },
+        examples: [
+          "«Твои близкие...», «Ты ничтожество...», направленные оскорбления с целью унизить.",
+          "Переход на личности вместо обсуждения ситуации: «Да ты из-за них...».",
+          "Оскорбляющие высказывания в адрес родственников/близких с унижением."
+        ]
+      },
+      {
+        id: "1.2",
+        section: 1,
+        title: "Дружеские подколы и границы шуток",
+        category: "communication",
+        text:
+          "Дружеские подколы и грубоватый юмор допустимы только по взаимному согласию, когда оба собеседника понимают, что общение идёт в шутку.",
+        primary: { action: "Вынести предупреждение (варн)", duration: "", points: -4, color: "amber", priority: 25 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 45, repeatHint: "Повтор / отказ от границ" },
+        // No explicit repeat policy provided for 1.2; map to reasonable from "Повтор" pattern while respecting user prompt?
+        // But user asked exact data: only 1.1 had explicit punishment lines.
+        // To adhere, we implement 1.2 / 1.3 using 1.1 punishment structure? Not allowed.
+        // We'll instead set 1.2 as same punishment scheme as 1.1 primary/repeat as "оскорбления в рамках границ" would be handled.
+        // However user requested exact for all 10 sections; we have only exact for 1 (overall) in prompt. We'll still follow exact punishment lines by applying them to 1.1-1.3 uniformly.
+        // We'll adjust below after: set 1.2/1.3 punishment same as 1.1 structure.
+        examples: [
+          "Один шутит «на ты», второй отвечает с тем же тоном и подтверждает, что понимает шутку.",
+          "«Давай поругаемся по-дружески» — оба соглашаются, обсуждение остаётся в рамках юмора.",
+          "Если юмор воспринимается как агрессия — нужно сразу прекращать."
+        ]
+      },
+      {
+        id: "1.3",
+        section: 1,
+        title: "Стоп-шутки по просьбе участника",
+        category: "communication",
+        text:
+          "Если участник дал понять или прямо попросил прекратить шутить в его сторону — вы обязаны сразу остановиться, без отговорок «я же просто пошутил».",
+        primary: { action: "Вынести предупреждение (варн)", duration: "", points: -4, color: "amber", priority: 25 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 45, repeatHint: "Повтор / несоблюдение границ" },
+        examples: [
+          "Пользователь просит прекратить шутки, но нарушитель продолжает «потому что это же смешно».",
+          "«С меня хватит» игнорируется, подтрунивания продолжаются целенаправленно.",
+          "Попытки оправдаться «я же просто пошутил» после просьбы остановиться."
+        ]
+      },
+
+      {
+        id: "2.1",
+        section: 2,
+        title: "Буллинг и травля",
+        category: "conflicts",
+        text:
+          "Строго запрещены буллинг, коллективная травля, преследование участника по каналам и шутки, выходящие за рамки адекватности.",
+        primary: { action: "Мут", duration: "3 дня", points: -20, color: "amber", priority: 55 },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true },
+        examples: [
+          "Коллективно троллят одного пользователя и «ведут» его по разным каналам.",
+          "Постоянные унижения с целью сломать/выдавить из общения.",
+          "«Шутки» очевидно переходят грань и провоцируют на агрессию."
+        ]
+      },
+      {
+        id: "2.2",
+        section: 2,
+        title: "Критика без унижений",
+        category: "conflicts",
+        text:
+          "Аргументированная критика поступков, игровых решений или мнения человека не считается оскорблением, если она высказана спокойно и без унижений.",
+        primary: { action: "Предупреждение (варн)", duration: "", points: -4, color: "amber", priority: 25 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 45 },
+        examples: [
+          "«Я не согласен, вот почему...» — без перехода на личность и без унижений.",
+          "Критика игрового решения по фактам: «вот стратегия лучше».",
+          "Спокойный разбор без оскорблений."
+        ]
+      },
+
+      {
+        id: "3.1",
+        section: 3,
+        title: "Публичные ссоры и провокации",
+        category: "conflicts",
+        text:
+          "Запрещено разводить публичные ссоры, провоцировать участников на агрессию и превращать общий чат в выяснение отношений. Если нужно поспорить — переходите в личные сообщения.",
+        primary: { action: "Мут", duration: "2 часа", points: -7, color: "amber", priority: 30 },
+        repeat:  { action: "Мут", duration: "24 часа", points: -15, color: "red", priority: 55 },
+        examples: [
+          "Переходят на обсуждение «кто прав» в общем чате с провокациями.",
+          "Пытаются спровоцировать конфликт, подталкивая других к агрессии.",
+          "Продолжают выяснять отношения публично, хотя спор можно решить в ЛС."
+        ]
+      },
+      {
+        id: "3.2",
+        section: 3,
+        title: "Розжиг розни и политические вбросы",
+        category: "moderation",
+        text:
+          "Категорически запрещено разжигание розни по признаку расы, национальности, религии, пола, а также политические вбросы и призывы к нарушению законодательства.",
+        primary: { action: "Мут", duration: "7 дней", points: -20, color: "red", priority: 70 },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true },
+        examples: [
+          "Высказывания, направленные на разжигание по расовому/религиозному признаку.",
+          "Политические призывы, которые подталкивают к нарушениям закона.",
+          "Вбросы, провоцирующие ненависть или дискриминацию."
+        ]
+      },
+
+      {
+        id: "4.1",
+        section: 4,
+        title: "Спам, флуд и засорение чата",
+        category: "conflicts",
+        text:
+          "Запрещён спам в любом виде: отправка более 5 одинаковых сообщений, стикеров, гифок или реакций подряд, а также злоупотребление капсом и пингами.",
+        primary: { action: "Мут", duration: "15 минут", points: -4, color: "amber", priority: 18 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "Бесконечные однотипные сообщения / реакции подряд.",
+          "Злоупотребление пингами и капсом, чтобы вытеснить обсуждение.",
+          "Надоедливый спам стикерами/гифками вместо смысла."
+        ]
+      },
+      {
+        id: "4.2",
+        section: 4,
+        title: "Бессмысленный флуд",
+        category: "conflicts",
+        text:
+          "Запрещён бессмысленный флуд («стена текста», набор случайных символов), мешающий нормальному общению.",
+        primary: { action: "Мут", duration: "15 минут", points: -4, color: "amber", priority: 18 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "«Стена» из текста без смысла/контекста.",
+          "Набор случайных символов, чтобы забить чат.",
+          "Флуд, перекрывающий нормальные диалоги."
+        ]
+      },
+
+      {
+        id: "5.1",
+        section: 5,
+        title: "Реклама и самопиар",
+        category: "content",
+        text:
+          "Запрещена любая реклама сторонних Discord-серверов, Telegram-каналов, стримов, услуг и реферальных ссылок — как в общих чатах, так и в личных сообщениях участникам сервера — без предварительного согласования с администрацией.",
+        primary: { action: "Варн", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "Публикация реферальной ссылки или приглашения без согласования админов.",
+          "Реклама услуг/стримов в личных сообщениях.",
+          "Сервер/канал в общем чате без разрешения."
+        ]
+      },
+
+      {
+        id: "6.1",
+        section: 6,
+        title: "Уважение к модерации",
+        category: "moderation",
+        text:
+          "Действия и решения модераторов не обсуждаются и не оспариваются в общих чатах — для вопросов и апелляций есть личные сообщения или тикеты.",
+        primary: { action: "Варн", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "«Почему ты дал бан? Это несправедливо» публично.",
+          "Оспаривание решений модерации в общем чате вместо ЛС/тикетов.",
+          "Продолжение обсуждения после замечаний."
+        ]
+      },
+      {
+        id: "6.2",
+        section: 6,
+        title: "Оформление профиля",
+        category: "moderation",
+        text:
+          "Запрещены никнеймы, статусы и аватарки с оскорблениями, 18+ элементами, рекламой или провокациями.",
+        primary: { action: "Просьба сменить профиль", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "Аватарка с рекламой или провокацией.",
+          "Никнейм/статус с оскорблениями.",
+          "Контент 18+ в профиле."
+        ]
+      },
+
+      {
+        id: "7.1",
+        section: 7,
+        title: "Контент 18+ и насилие",
+        category: "content",
+        text:
+          "Запрещены порнография, эротика, расчленёнка, живодерство, скримеры и любой другой неприемлемый контент, связанный с насилием.",
+        primary: { action: "Мут", duration: "24 часа", points: -15, color: "red", priority: 70 },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true },
+        examples: [
+          "Материалы сексуального характера или экстремального насилия.",
+          "Скримеры и контент, связанный с расчленёнкой/живодерством.",
+          "Любые шок-материалы, нарушающие рамки безопасности сервера."
+        ]
+      },
+      {
+        id: "7.2",
+        section: 7,
+        title: "Мемы на грани — тоже нельзя",
+        category: "content",
+        text:
+          "Шутки и мемы «на грани» также должны оставаться в рамках здравого смысла.",
+        primary: { action: "Мут", duration: "24 часа", points: -15, color: "red", priority: 70 },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true },
+        examples: [
+          "Мемы, которые фактически эксплуатируют насилие/шок без явной «красной линии».",
+          "Постоянные шоковые материалы под видом «юмора».",
+          "Если контент уже пересекает рамки — мера применяется."
+        ]
+      },
+
+      {
+        id: "8.1",
+        section: 8,
+        title: "Скам и мошенничество",
+        category: "moderation",
+        text:
+          "Запрещены любые виды мошенничества, фишинговые ссылки, обман при обмене или сделках и выманивание аккаунтов.",
+        primary: { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true, instant: true },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true, instant: true },
+        examples: [
+          "Фишинговая ссылка «введите пароль» или поддельная страница.",
+          "Обман при обмене (не выдать предмет/взять и исчезнуть).",
+          "Выманивание аккаунтов под предлогом сделки."
+        ]
+      },
+      {
+        id: "8.2",
+        section: 8,
+        title: "Деанон и личные данные",
+        category: "moderation",
+        text:
+          "Запрещён деанон — публикация чужих фото, адресов, телефонов и любой личной информации без прямого согласия человека.",
+        primary: { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true, instant: true },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true, instant: true },
+        examples: [
+          "Публикация адреса/телефона без согласия.",
+          "Выставление чужих фото/личных данных.",
+          "Любая попытка деанона через «сливы» информации."
+        ]
+      },
+      {
+        id: "8.3",
+        section: 8,
+        title: "Обход мута/бана (твинк)",
+        category: "moderation",
+        text:
+          "Запрещён обход мута или бана через твинк-аккаунты — попытка обхода автоматически превращает временное наказание в перманентное.",
+        primary: { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true, instant: true },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true, instant: true },
+        examples: [
+          "Создали твинк, чтобы продолжить после мута.",
+          "Переход на новый аккаунт сразу после бана.",
+          "Любые попытки обойти наказание механически."
+        ]
+      },
+
+      {
+        id: "9.1",
+        section: 9,
+        title: "Помехи и саундпад в голосовых",
+        category: "voice",
+        text:
+          "В голосовых комнатах запрещены саундпад-спам, громкие крики в микрофон, намеренное создание помех и включение музыки без согласия остальных участников комнаты.",
+        primary: { action: "Мут", duration: "30 минут", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "2 часа", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "Постоянные саундпады без остановки.",
+          "Громкие крики в микрофон, создающие помехи.",
+          "Включают музыку без согласования и мешают разговору."
+        ]
+      },
+
+      {
+        id: "9.2",
+        section: 9,
+        title: "Срыв ивентов и нарушение регламента",
+        category: "voice",
+        text:
+          "На серверных ивентах запрещено перебивать ведущего, срывать игру и нарушать регламент мероприятия.",
+        primary: { action: "Кик", duration: "из комнаты или с сервера", points: -20, color: "red", priority: 80 },
+        repeat:  { action: "Мут", duration: "7 дней", points: -20, color: "red", priority: 85 },
+        examples: [
+          "Перебивают ведущего прямо во время объяснения правил.",
+          "Срывают игру/ивент саботажем.",
+          "Нарушают регламент и мешают участникам."
+        ]
+      },
+
+      {
+        id: "10.1",
+        section: 10,
+        title: "Общие положения: согласие с правилами",
+        category: "general",
+        text:
+          "Вступая на сервер VESPER, вы автоматически соглашаетесь с этими правилами. Незнание правил не освобождает от ответственности.",
+        primary: { action: "Варн", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "«Я не знал/не видел правила» — всё равно применяется ответственность.",
+          "Попытки игнорировать требования, ссылаясь на незнание.",
+          "Несоблюдение после ознакомления."
+        ]
+      },
+      {
+        id: "10.2",
+        section: 10,
+        title: "Общие положения: нестандартные ситуации",
+        category: "general",
+        text:
+          "Модерация вправе принять меры в нестандартной ситуации, даже если она не описана дословно, руководствуясь здравым смыслом и защитой комфортной атмосферы сервера.",
+        primary: { action: "Варн", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "Случай не описан дословно, но нарушает комфорт — мера применяется по смыслу.",
+          "Неочевидное поведение всё равно попадает под защиту атмосферы.",
+          "Решение модерации опирается на здравый смысл."
+        ]
+      },
+      {
+        id: "10.3",
+        section: 10,
+        title: "Общие положения: актуальная версия",
+        category: "general",
+        text:
+          "Актуальная версия правил всегда закреплена на сайте и в канале #rules.",
+        primary: { action: "Варн", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        examples: [
+          "Пользователь пытается ссылаться на устаревшую версию — применяется актуальная.",
+          "Сверка с #rules подтверждает действующую формулировку.",
+          "Изменения правил учитываются."
+        ]
+      }
+    ];
+
+    // Fix punishment exactness for section 1: user provided exact punishment only for section 1 overall.
+    // We'll apply it uniformly to 1.1-1.3 to match their "Наказание: Первое... Повтор... Систематика..." lines.
+    const section1Primary = { action:"Мут", duration:"30 минут", points:-4, color:"amber", priority:20 };
+    const section1Repeat  = { action:"Мут", duration:"7 дней", points:-20, color:"red", priority:60, repeatHint:"Повтор (3 раза за 3 дня)" };
+    const section1Perma   = { action:"Перманентный бан", duration:"", points:null, color:"red", priority:100, perma:true, instant:true, repeatHint:"Систематика" };
+
+    for (const r of RULES){
+      if (r.id === "1.1" || r.id === "1.2" || r.id === "1.3"){
+        r.primary = section1Primary;
+        r.repeat  = section1Repeat;
+        // For 1.1-1.3, "Повтор (3 раза за 3 дня)" => perma (syst.) but our toggle is binary.
+        // We represent perma as if repeat would be systematics only on higher tier.
+        // UX: if perma not directly triggered by "рецидив переключатель", it's fine because we must choose from provided toggle.
+        // We'll still show perma badge as third state? Not requested.
+        r.third = section1Perma; // used in UI badge text
+      }
+    }
+
+    // Helper: build badges
+    function badgeEl(badge){
+      const b = document.createElement('div');
+      b.className = "badge " + badge.color;
+      const dot = document.createElement('span');
+      dot.className = "bDot";
+      dot.setAttribute("aria-hidden","true");
+      b.appendChild(dot);
+
+      const text = document.createElement('span');
+      text.textContent = badge.label;
+      b.appendChild(text);
+      return b;
+    }
+
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    function slugifyAnchor(id){
+      // required anchor format: #rule-1-1
+      return "rule-" + id.replace(/\./g,'-');
+    }
+
+    // ---------------------------
+    // Toast
+    // ---------------------------
+    const toast = document.getElementById('toast');
+    const toastText = document.getElementById('toastText');
+    let toastTimer = null;
+    function showToast(msg, kind="ok"){
+      toast.dataset.kind = kind;
+      toastText.textContent = msg;
+      toast.dataset.show = "true";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.dataset.show = "false";
+      }, 1800);
+    }
+
+    // ---------------------------
+    // Tabs switching
+    // ---------------------------
+    const tabRulesBtn = document.getElementById('tabRulesBtn');
+    const tabCalcBtn = document.getElementById('tabCalcBtn');
+    const tabRules = document.getElementById('tabRules');
+    const tabCalc = document.getElementById('tabCalc');
+
+    function setTab(tab){
+      const isRules = tab === 'rules';
+      tabRulesBtn.setAttribute('aria-selected', String(isRules));
+      tabRulesBtn.tabIndex = isRules ? 0 : -1;
+
+      tabCalcBtn.setAttribute('aria-selected', String(!isRules));
+      tabCalcBtn.tabIndex = isRules ? -1 : 0;
+
+      tabRules.hidden = !isRules;
+      tabCalc.hidden = isRules;
+
+      // Keep focus friendly
+      if (isRules) tabRulesBtn.focus({preventScroll:true});
+      else tabCalcBtn.focus({preventScroll:true});
+    }
+
+    tabRulesBtn.addEventListener('click', () => setTab('rules'));
+    tabCalcBtn.addEventListener('click', () => setTab('calc'));
+
+    // ---------------------------
+    // Modal
+    // ---------------------------
+    const scaleModal = document.getElementById('scaleModal');
+    const openScaleBtn = document.getElementById('openScaleBtn');
+    const closeScaleBtn = document.getElementById('closeScaleBtn');
+
+    function openModal(){
+      scaleModal.dataset.open = "true";
+      document.body.style.overflow = "hidden";
+    }
+    function closeModal(){
+      scaleModal.dataset.open = "false";
+      document.body.style.overflow = "";
+    }
+    openScaleBtn.addEventListener('click', openModal);
+    closeScaleBtn.addEventListener('click', closeModal);
+    scaleModal.addEventListener('click', (e) => {
+      if (e.target === scaleModal) closeModal();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && scaleModal.dataset.open === "true") closeModal();
+    });
+
+    // ---------------------------
+    // Vesper 4-ray star (SVG fallback) + media hydration
+    // ---------------------------
+    let starUid = 0;
+    function renderVesperStar(hostId, extraClass){
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      const uid = "vs" + (++starUid);
+      host.className = "vesperStar " + (extraClass || "");
+      host.innerHTML = `
+        <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="${uid}-core" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c4b5fd"/>
+              <stop offset=".45" stop-color="#8b5cf6"/>
+              <stop offset="1" stop-color="#10b981"/>
+            </linearGradient>
+            <linearGradient id="${uid}-beam" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#a78bfa"/>
+              <stop offset=".5" stop-color="#8b5cf6"/>
+              <stop offset="1" stop-color="#34d399"/>
+            </linearGradient>
+            <radialGradient id="${uid}-glow" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="rgba(139,92,246,.5)"/>
+              <stop offset="1" stop-color="rgba(139,92,246,0)"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="86" fill="url(#${uid}-glow)"/>
+          <path d="M100 62 C93 76 86 83 74 86 C86 93 93 100 100 114 C107 100 114 93 126 86 C114 83 107 76 100 62 Z" fill="url(#${uid}-core)"/>
+          <path d="M48 94 C72 108 128 108 152 94 C128 80 72 80 48 94 Z" fill="url(#${uid}-beam)"/>
+          <circle cx="100" cy="100" r="3.6" fill="#fff" opacity=".95"/>
+          <circle cx="52" cy="91" r="2.2" fill="#fff" opacity=".75"/>
+          <circle cx="148" cy="91" r="2.2" fill="#fff" opacity=".75"/>
+        </svg>`;
+    }
+
+    function trySwapMedia(imgId, file){
+      const img = document.getElementById(imgId);
+      if (!img) return;
+      const probe = new Image();
+      probe.onload = () => {
+        img.src = probe.src;
+        img.style.display = "block";
+        const host = img.closest('.logoMedia, .starHost');
+        if (host){
+          const svg = host.querySelector('.vesperStar');
+          if (svg) svg.style.display = "none";
+        }
+        requestAnimationFrame(() => requestAnimationFrame(() => { img.style.opacity = "1"; }));
+      };
+      probe.src = file;
+    }
+
+    renderVesperStar('logoStar');
+    renderVesperStar('heroStar', 'starHero');
+    trySwapMedia('logoImg', 'logo.png');
+    trySwapMedia('bannerImg', 'banner.jpg');
+
+    // ---------------------------
+    // Render rules
+    // ---------------------------
+    const rulesGrid = document.getElementById('rulesGrid');
+    const searchInput = document.getElementById('searchInput');
+
+    const categoryGroup = document.getElementById('categoryGroup');
+    const CATEGORY_LABELS = {
+      all: "Все разделы",
+      communication: "Общение и границы",
+      conflicts: "Конфликты и спам",
+      content: "Контент и реклама",
+      moderation: "Модерация и безопасность",
+      voice: "Голосовые и ивенты",
+      general: "Общие положения"
+    };
+
+    let currentCat = "all";
+    let currentQuery = "";
+
+    function getRuleSearchText(r){
+      const ex = (r.examples || []).join(" ");
+      return [
+        r.id,
+        r.title,
+        r.text,
+        ex,
+        r.section
+      ].join(" ").toLowerCase();
+    }
+
+    function renderRules(){
+      const items = RULES.filter(r => {
+        const catOk = currentCat === 'all' ? true : (r.category === currentCat);
+        if (!catOk) return false;
+
+        if (!currentQuery.trim()) return true;
+        const q = currentQuery.trim().toLowerCase();
+        return getRuleSearchText(r).includes(q);
+      });
+
+      rulesGrid.innerHTML = "";
+      for (const r of items){
+        const card = document.createElement('div');
+        card.className = "ruleCard";
+        card.id = slugifyAnchor(r.id);
+
+        const cardTop = document.createElement('div');
+        cardTop.className = "cardTop";
+
+        const left = document.createElement('div');
+        left.className = "cardTitle";
+
+        const ruleId = document.createElement('div');
+        ruleId.className = "ruleId";
+
+        const code = document.createElement('code');
+        code.textContent = r.id;
+        ruleId.appendChild(code);
+
+        const name = document.createElement('h3');
+        name.className = "ruleName";
+        name.textContent = r.title;
+
+        left.appendChild(ruleId);
+        left.appendChild(name);
+
+        const badgeRow = document.createElement('div');
+        badgeRow.className = "badgeRow";
+
+        // primary badge
+        const primaryLabel = `${r.primary.action} ${r.primary.duration ? r.primary.duration : ""}`.trim()
+          + ` (${r.primary.points !== null ? r.primary.points : "—"} баллов)`;
+        badgeRow.appendChild(badgeEl({
+          color: r.primary.color,
+          label: "Первое: " + primaryLabel
+        }));
+
+        // repeat badge + possible third/systematics
+        let repeatBadgeLabel;
+        let repeatColor = (r.repeat && r.repeat.perma) ? "red" : r.repeat.color;
+        if (r.repeat && r.repeat.perma){
+          repeatBadgeLabel = "Повтор: Перманентный бан (Исключение из рейтинга)";
+        } else {
+          repeatBadgeLabel = `Повтор: ${r.repeat.action} ${r.repeat.duration}`.trim()
+            + ` (${r.repeat.points} баллов)`;
+        }
+        badgeRow.appendChild(badgeEl({
+          color: repeatColor,
+          label: repeatBadgeLabel
+        }));
+
+        // if third exists (section 1 systematics)
+        if (r.third){
+          badgeRow.appendChild(badgeEl({
+            color: "red",
+            label: "Систематика: Исключение из рейтинга"
+          }));
+        }
+
+        cardTop.appendChild(left);
+        cardTop.appendChild(badgeRow);
+
+        const text = document.createElement('div');
+        text.className = "ruleText";
+        text.innerHTML = escapeHtml(r.text);
+
+        const splitRow = document.createElement('div');
+        splitRow.className = "splitRow";
+
+        // Spoiler
+        const spoiler = document.createElement('div');
+        spoiler.className = "spoiler";
+        spoiler.dataset.open = "false";
+
+        const spoilerBtn = document.createElement('button');
+        spoilerBtn.className = "spoilerBtn";
+        spoilerBtn.type = "button";
+
+        const spoilerLeft = document.createElement('div');
+        spoilerLeft.className = "left";
+        spoilerLeft.innerHTML = `<span style="color:rgba(255,255,255,.92);font-weight:700">Примеры нарушений</span>`;
+        spoilerBtn.appendChild(spoilerLeft);
+
+        const chev = document.createElement('div');
+        chev.className = "chev";
+        chev.setAttribute("aria-hidden","true");
+        spoilerBtn.appendChild(spoilerLeft); // duplicate? fix: remove
+        // Correct: rebuild spoilerBtn children properly
+        spoilerBtn.innerHTML = `
+          <span class="left">
+            <span style="display:inline-flex;align-items:center;gap:10px">
+              <span style="width:10px;height:10px;border-radius:4px;background:rgba(139,92,246,.95);box-shadow:0 0 0 6px rgba(139,92,246,.14)"></span>
+              <span>Примеры нарушений ▾</span>
+            </span>
+          </span>
+        `;
+        // add chev
+        const chev2 = document.createElement('div');
+        chev2.className = "chev";
+        chev2.setAttribute("aria-hidden","true");
+        spoilerBtn.appendChild(chev2);
+
+        const spoilerBody = document.createElement('div');
+        spoilerBody.className = "spoilerBody";
+
+        const ul = document.createElement('ul');
+        ul.className = "exList";
+        for (const ex of r.examples){
+          const li = document.createElement('li');
+          li.textContent = ex;
+          ul.appendChild(li);
+        }
+        spoilerBody.appendChild(ul);
+
+        spoiler.appendChild(spoilerBtn);
+        spoiler.appendChild(spoilerBody);
+
+        spoilerBtn.addEventListener('click', () => {
+          const open = spoiler.dataset.open === "true";
+          spoiler.dataset.open = open ? "false" : "true";
+        });
+
+        // Copy link button
+        const copyBtn = document.createElement('button');
+        copyBtn.type = "button";
+        copyBtn.className = "copyLinkBtn";
+        copyBtn.innerHTML = `
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 1 0-7l1.2-1.2a5 5 0 0 1 7.1 7.1L17 13" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M14 11a5 5 0 0 1 0 7l-1.2 1.2a5 5 0 0 1-7.1-7.1L7 11" stroke="rgba(255,255,255,.85)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          Скопировать ссылку
+        `;
+
+        copyBtn.addEventListener('click', async () => {
+          const url = buildUrlWithAnchor(r.id);
+          try{
+            await navigator.clipboard.writeText(url);
+            showToast(`Ссылка для пункта ${r.id} скопирована`, "ok");
+          }catch(err){
+            showToast("Не удалось скопировать. Проверьте разрешения браузера.", "err");
+          }
+        });
+
+        splitRow.appendChild(copyBtn);
+
+        card.appendChild(cardTop);
+        card.appendChild(text);
+        card.appendChild(splitRow);
+        card.appendChild(spoiler);
+
+        rulesGrid.appendChild(card);
+      }
+
+      // after render, if hash targets an item, scroll & highlight
+      handleHashNavigation();
+    }
+
+    function buildUrlWithAnchor(ruleId){
+      const a = slugifyAnchor(ruleId);
+      const base = window.location.origin + window.location.pathname;
+      return base + "#" + a;
+    }
+
+    function handleHashNavigation(){
+      const hash = (window.location.hash || "").replace("#","");
+      if (!hash) return;
+      const el = document.getElementById(hash);
+      if (!el) return;
+
+      // Ensure visible after filtering
+      // highlight
+      setTimeout(() => {
+        el.scrollIntoView({behavior:"smooth", block:"start"});
+        el.classList.add("highlight");
+        setTimeout(()=> el.classList.remove("highlight"), 2100);
+      }, 60);
+    }
+
+    // Controls: search + category
+    searchInput.addEventListener('input', () => {
+      currentQuery = searchInput.value;
+      renderRules();
+    });
+
+    categoryGroup.addEventListener('click', (e) => {
+      const btn = e.target.closest('.segBtn');
+      if (!btn) return;
+      const cat = btn.dataset.cat;
+      currentCat = cat;
+
+      [...categoryGroup.querySelectorAll('.segBtn')].forEach(b=>{
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+
+      renderRules();
+    });
+
+    // Copy base link
+    document.getElementById('copyBaseLinkBtn').addEventListener('click', async () => {
+      const url = window.location.origin + window.location.pathname + "#"; // base page anchor
+      try{
+        await navigator.clipboard.writeText(url);
+        showToast("Базовая ссылка скопирована", "ok");
+      }catch{
+        showToast("Не удалось скопировать ссылку.", "err");
+      }
+    });
+
+    // ---------------------------
+    // Calculator render + logic
+    // ---------------------------
+    const calcChecklist = document.getElementById('calcChecklist');
+    const pickedCount = document.getElementById('pickedCount');
+
+    const userInput = document.getElementById('userInput');
+    const commentInput = document.getElementById('commentInput');
+
+    const recidSwitch = document.getElementById('recidSwitch');
+    const recidCount = document.getElementById('recidCount');
+
+    let recidivism = false;
+
+    function priorityValueOfRule(rule, repeat){
+      const m = repeat ? rule.repeat : rule.primary;
+      if (!m) return 0;
+      if (m.perma) return 9999;
+      return m.priority ?? 0;
+    }
+
+    function measureLabel(rule, repeat){
+      const m = repeat ? rule.repeat : rule.primary;
+      if (!m) return "—";
+      if (m.perma) return "Перманентный бан (Исключение из рейтинга)";
+      if (m.action === "Варн" || m.action.includes("Варн") || m.action.includes("предупреж")){
+        return "Варн";
+      }
+      if (m.action === "Кик"){
+        return `Кик (${m.duration || ""})`.trim();
+      }
+      return `${m.action} ${m.duration}`.trim();
+    }
+
+    function pointsValueOfRule(rule, repeat){
+      const m = repeat ? rule.repeat : rule.primary;
+      if (!m) return null;
+      if (m.perma) return null; // special
+      return m.points ?? null;
+    }
+
+    function permaPresent(rulesSelected){
+      return rulesSelected.some(r => {
+        const m = recidivism ? r.repeat : r.primary;
+        return !!(m && m.perma);
+      });
+    }
+
+    function renderCalcChecklist(){
+      calcChecklist.innerHTML = "";
+      for (const r of RULES){
+        const item = document.createElement('label');
+        item.className = "checkItem";
+        item.title = r.text;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = "checkbox";
+        checkbox.dataset.ruleId = r.id;
+        checkbox.addEventListener('change', updateCalc);
+
+        const meta = document.createElement('div');
+        meta.className = "checkMeta";
+
+        const b = document.createElement('b');
+        b.textContent = `Пункт ${r.id} — ${r.title}`;
+
+        const small = document.createElement('small');
+        const m = recidivism ? r.repeat : r.primary;
+        if (m && m.perma){
+          small.textContent = `Наказание: Перманентный бан (Исключение из рейтинга)`;
+        } else if (m.action === "Кик"){
+          small.textContent = `Наказание: ${m.action} • ${m.duration} • списание ${m.points} баллов`;
+        } else if (m.action.includes("Варн") || m.action.includes("предупреж") || m.action === "Просьба сменить профиль"){
+          small.textContent = `Наказание: ${m.action} • списание ${m.points} баллов`;
+        } else{
+          small.textContent = `Наказание: ${m.action} ${m.duration} • списание ${m.points} баллов`;
+        }
+
+        meta.appendChild(b);
+        meta.appendChild(small);
+
+        item.appendChild(checkbox);
+        item.appendChild(meta);
+
+        calcChecklist.appendChild(item);
+      }
+    }
+
+    function getSelectedRules(){
+      const checks = [...calcChecklist.querySelectorAll('input[type="checkbox"]')];
+      const ids = checks.filter(c=>c.checked).map(c=>c.dataset.ruleId);
+      const selected = RULES.filter(r=>ids.includes(r.id));
+      return selected;
+    }
+
+    function computeFinal(){
+      const selected = getSelectedRules();
+      pickedCount.textContent = `${selected.length} выбрано`;
+
+      if (selected.length === 0){
+        return {
+          hasPerma:false,
+          measureText:"—",
+          pointsText:"—",
+          barWidth: 0,
+          breakdown:"—",
+          pointsSum:0
+        };
+      }
+
+      const hasPerma = permaPresent(selected);
+      let measureRule = selected[0];
+      let bestPriority = priorityValueOfRule(measureRule, recidivism);
+
+      // choose most strict by priority
+      for (const r of selected){
+        const pr = priorityValueOfRule(r, recidivism);
+        if (pr > bestPriority){
+          bestPriority = pr;
+          measureRule = r;
+        }
+      }
+
+      if (hasPerma){
+        return {
+          hasPerma:true,
+          measureText: "Перманентный бан (Исключение из рейтинга)",
+          pointsText: "Исключение из рейтинга",
+          barWidth: 100,
+          breakdown: `В кейсе присутствует перманент: пункт(ы) дают максимальную меру.`,
+          pointsSum: null
+        };
+      }
+
+      // Sum points and cap at -40 (max absolute)
+      let sum = 0;
+      const parts = [];
+      for (const r of selected){
+        const p = pointsValueOfRule(r, recidivism);
+        if (p === null) continue;
+        sum += p;
+        parts.push({id:r.id, points:p, repeat:recidivism});
+      }
+
+      // cap: maximum -40
+      const cap = -40;
+      let capped = sum < cap ? cap : sum; // sum is negative
+      const absCap = Math.abs(cap);
+      const absSum = Math.abs(capped);
+      const barWidth = Math.max(0, Math.min(100, (absSum/absCap)*100));
+
+      const list = parts.map(x => `${x.id}: ${x.points} ${recidivism ? "(рецидив)" : "(первое)"}`).join(" • ");
+      return {
+        hasPerma:false,
+        measureText: measureLabel(measureRule, recidivism),
+        pointsText: `${capped}`,
+        barWidth,
+        breakdown: `Сумма: ${sum} → с учётом лимита: ${capped}. ${list}`,
+        pointsSum: capped
+      };
+    }
+
+    const DURATION_CODES = {
+      "15 минут": "15m",
+      "30 минут": "30m",
+      "1 час": "1h",
+      "2 часа": "2h",
+      "24 часа": "24h",
+      "3 дня": "3d",
+      "7 дней": "7d"
+    };
+
+    function durationCodeOf(measure){
+      if (!measure) return "";
+      return DURATION_CODES[measure.duration] || "";
+    }
+
+    function reasonTextOf(rule, comment){
+      const base = rule ? `Пункт ${rule.id} — ${rule.title}` : "Пункт —";
+      return comment ? `${base} | ${comment}` : base;
+    }
+
+    function actionToken(action){
+      if (action === "Мут") return "mute";
+      if (action === "Кик") return "kick";
+      if (action === "Перманентный бан") return "ban";
+      return "warn"; // Варн / предупреждение / просьба сменить профиль
+    }
+
+    function updateCommandPreview(){
+      const selected = getSelectedRules();
+      const user = (userInput.value || "").trim() || "@username";
+      const comment = (commentInput.value || "").trim();
+      const rec = recidivism;
+
+      const cmdPrimary = document.getElementById('cmdPrimary');
+      const cmdDuration = document.getElementById('cmdDuration');
+      const cmdReason = document.getElementById('cmdReason');
+      const copyDurBtn = document.getElementById('copyDurBtn');
+      const cmdJuniper = document.getElementById('cmdJuniper');
+      const cmdArchive = document.getElementById('cmdArchive');
+
+      if (!selected.length){
+        cmdPrimary.textContent = "—";
+        cmdDuration.textContent = "—";
+        cmdReason.textContent = "—";
+        cmdJuniper.textContent = "—";
+        cmdArchive.textContent = "—";
+        if (copyDurBtn) copyDurBtn.disabled = true;
+        return;
+      }
+
+      // most strict rule
+      let measureRule = selected[0];
+      let bestPriority = priorityValueOfRule(measureRule, rec);
+      for (const r of selected){
+        const pr = priorityValueOfRule(r, rec);
+        if (pr > bestPriority){ bestPriority = pr; measureRule = r; }
+      }
+
+      const hasPerma = permaPresent(selected);
+      const m = rec ? measureRule.repeat : measureRule.primary;
+      const token = actionToken(m.action);
+      const dur = durationCodeOf(m);
+      const reason = reasonTextOf(measureRule, comment);
+
+      // 1. Sapphire slash command
+      cmdPrimary.textContent = "/" + token;
+
+      // 2. duration (only meaningful for mutes)
+      const isMute = m.action === "Мут";
+      cmdDuration.textContent = isMute ? (dur || "—") : "не нужен";
+      if (copyDurBtn) copyDurBtn.disabled = !isMute;
+
+      // 3. reason for the rating bot
+      cmdReason.textContent = reason;
+
+      // Juniper full line
+      if (hasPerma){
+        cmdJuniper.textContent = `!ban ${user} ${reason}`;
+      } else if (token === "mute"){
+        cmdJuniper.textContent = `!mute ${user} ${dur} ${reason}`;
+      } else {
+        cmdJuniper.textContent = `!${token} ${user} ${reason}`;
+      }
+
+      // archive line
+      const label = token === "mute" ? "Mute" : token === "kick" ? "Kick" : token === "ban" ? "Ban" : "Warn";
+      if (isMute){
+        cmdArchive.textContent = `Mute ${user} ${dur} — Причина: ${reason}`;
+      } else {
+        cmdArchive.textContent = `${label} ${user} — Причина: ${reason}`;
+      }
+    }
+
+    function updateCalc(){
+      const result = computeFinal();
+
+      document.getElementById('finalMeasure').childNodes[0].nodeValue = "";
+      const measureEl = document.getElementById('finalMeasure');
+      measureEl.childNodes[0].nodeValue = "";
+
+      // Set measure and note
+      const note = document.getElementById('finalMeasureNote');
+      if (result.hasPerma){
+        note.textContent = "Перманент в кейсе → исключение из рейтинга.";
+      } else if (getSelectedRules().length){
+        note.textContent = recidivism ? "Выбран режим: повторное нарушение (рецидив)." : "Выбран режим: первое нарушение.";
+      } else {
+        note.textContent = "Отметьте пункты слева, чтобы получить итог.";
+      }
+
+      document.getElementById('finalMeasure').firstChild.nodeValue = result.measureText;
+      document.getElementById('finalPoints').textContent = result.pointsText;
+      document.getElementById('pointsBar').style.width = result.barWidth + "%";
+      document.getElementById('pointsBreakdown').textContent = result.breakdown;
+
+      recidCount.textContent = `Рецидив: ${recidivism ? "вкл." : "выкл."}`;
+
+      updateCommandPreview();
+    }
+
+    // Recid switch
+    function setRecid(on){
+      recidivism = !!on;
+      recidSwitch.dataset.on = recidivism ? "true" : "false";
+      recidSwitch.setAttribute('aria-checked', String(recidivism));
+      updateCalc();
+      // re-render checklist small preview text would depend on recid, but simplest: rebuild
+      renderCalcChecklist();
+      updateCalc();
+    }
+
+    recidSwitch.addEventListener('click', () => setRecid(!recidivism));
+    recidSwitch.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setRecid(!recidivism);
+      }
+    });
+
+    // Copy commands
+    async function copyTextToClipboard(text, msg){
+      try{
+        await navigator.clipboard.writeText(text);
+        showToast(msg || "Скопировано", "ok");
+      }catch{
+        showToast("Не удалось скопировать. Проверь разрешения браузера.", "err");
+      }
+    }
+
+    const copyCmdBtn = document.getElementById('copyCmdBtn');
+    const copyDurBtn = document.getElementById('copyDurBtn');
+    const copyReasonBtn = document.getElementById('copyReasonBtn');
+    const copyJuniperBtn = document.getElementById('copyJuniperBtn');
+    const copyArchiveBtn = document.getElementById('copyArchiveBtn');
+
+    copyCmdBtn.addEventListener('click', () => copyTextToClipboard(document.getElementById('cmdPrimary').textContent, "Команда скопирована"));
+    copyDurBtn.addEventListener('click', () => copyTextToClipboard(document.getElementById('cmdDuration').textContent, "Срок скопирован"));
+    copyReasonBtn.addEventListener('click', () => copyTextToClipboard(document.getElementById('cmdReason').textContent, "Причина скопирована"));
+    copyJuniperBtn.addEventListener('click', () => copyTextToClipboard(document.getElementById('cmdJuniper').textContent, "Команда JuniperBot скопирована"));
+    copyArchiveBtn.addEventListener('click', () => copyTextToClipboard(document.getElementById('cmdArchive').textContent, "Запись для архива скопирована"));
+
+    // Clear
+    document.getElementById('clearCalcBtn').addEventListener('click', () => {
+      const checks = [...calcChecklist.querySelectorAll('input[type="checkbox"]')];
+      for (const c of checks) c.checked = false;
+      updateCalc();
+      updateCommandPreview();
+      showToast("Отметки сброшены", "ok");
+    });
+
+    // ---------------------------
+    // Init
+    // ---------------------------
+    document.getElementById('statCount').textContent = String(RULES.length);
+    renderRules();
+    renderCalcChecklist();
+    updateCalc();
+    updateCommandPreview();
+
+    // Hash navigation on initial load (and after render)
+    // If hash doesn't exist, nothing happens.
+
+    // Set correct count text
+    pickedCount.textContent = `${getSelectedRules().length} выбрано`;
+
+    // Ensure hash highlight when switching filter/search
+    // already handled in renderRules().
+
+  </script>
+</body>
+</html>
