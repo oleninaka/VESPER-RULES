@@ -32,7 +32,13 @@
     *{box-sizing:border-box}
     html,body{height:100%}
     html, body{max-width:100%; overflow-x:hidden;}
+    html{-webkit-text-size-adjust:100%; text-size-adjust:100%;}
     *, *::before, *::after{min-width:0}
+    body{overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+    .ruleCard{max-width:100%}
+    .cmdBlockHead{flex-wrap:wrap}
+    .ruleText, .checkMeta, .cmdText, .stepBody b, .tip{overflow-wrap:anywhere; word-break:break-word}
+    .ruleId code{overflow-wrap:anywhere}
     body{
       margin:0;
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
@@ -182,6 +188,12 @@
       .rightActions{min-width:0}
       .nav{order:3; width:100%; justify-content:stretch}
       .navBtn{flex:1 1 0; min-height:44px; justify-content:center; padding:10px 8px}
+      .navBtn span:last-child{white-space:nowrap}
+      .ruleName{font-size:15px}
+      .cardTop{gap:10px}
+      .badgeRow{justify-content:flex-start}
+      .splitRow{flex-direction:column; align-items:stretch}
+      .copyLinkBtn{width:100%; justify-content:center}
       #categoryGroup{overflow-x:auto; flex-wrap:nowrap; white-space:nowrap; padding-bottom:4px; scrollbar-width:thin}
       #categoryGroup .segBtn{flex:0 0 auto}
       .heroStats{grid-template-columns:1fr 1fr}
