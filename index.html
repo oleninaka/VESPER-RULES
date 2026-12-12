@@ -1919,8 +1919,8 @@
         category: "moderation",
         text:
           "Запрещены никнеймы, статусы и аватарки с оскорблениями, 18+ элементами, рекламой или провокациями.",
-        primary: { action: "Просьба сменить профиль", duration: "", points: -4, color: "amber", priority: 20 },
-        repeat:  { action: "Мут", duration: "1 час", points: -7, color: "amber", priority: 35 },
+        primary: { action: "Варн / просьба сменить профиль", duration: "", points: -4, color: "amber", priority: 20 },
+        repeat:  { action: "Перманентный бан", duration: "", points: null, color: "red", priority: 100, perma: true },
         examples: [
           "Аватарка с рекламой или провокацией.",
           "Никнейм/статус с оскорблениями.",
